@@ -24,5 +24,24 @@ services:
     environment:
       DB_URL: postgresql+psycopg2://etl:etl_pass@warehouse-db:5432/warehouse
 
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    depends_on:
+      warehouse-db:
+        condition: service_healthy
+        command: bash -c "rm -f /opt/airflow/airflow-webserver.pid && airflow standalone"
+    ports:
+      - "8081:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      DB_URL: postgresql+psycopg2://etl:etl_pass@warehouse-db:5432/warehouse
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - .:/opt/airflow/etl
+      - airflow_data:/opt/airflow
+
 volumes:
   pgdata:
+  airflow_data:

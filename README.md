@@ -4,7 +4,7 @@ An automated ETL pipeline that extracts live cryptocurrency market data from the
 CoinGecko public API, cleans and transforms it with Pandas, and loads it into a
 PostgreSQL data warehouse designed as a star schema. Runs end to end with one command.
 
-**Stack:** Python, Pandas, SQLAlchemy, PostgreSQL, Docker (Apache Airflow scheduling: in progress)
+**Stack:** Python, Pandas, SQLAlchemy, PostgreSQL, Docker, Apache Airflow
 
 ## Architecture
 
@@ -59,8 +59,19 @@ JOIN dim_asset a ON a.asset_key = f.asset_key
 ORDER BY a.market_cap_rank
 LIMIT 5;
 ```
+## Orchestration with Airflow
+
+The pipeline runs hourly via an Airflow DAG (`dags/crypto_etl_dag.py`) with 2 retries and a 5-minute retry delay. Airflow runs in Docker alongside the warehouse database.
+
+```bash
+docker compose up -d warehouse-db airflow
+```
+
+Airflow UI: `http://localhost:8081`
+
+![Airflow DAG runs](docs/airflow_success.png)
 
 ## Roadmap
 
-- [ ] Schedule hourly runs with Apache Airflow
+- [x] Schedule hourly runs with Apache Airflow
 - [ ] Add unit tests for the transform step
